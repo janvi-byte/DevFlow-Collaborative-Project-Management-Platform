@@ -1,19 +1,20 @@
 import { getTasksByPriority } from '../services/task.service.js';
 
-export async function getTasks(req, res, next) {
-  try {
-    const { projectId } = req.validatedQuery;
+export function createGetTasksController({ getTasks = getTasksByPriority } = {}) {
+  return async function getTasksController(req, res, next) {
+    try {
+      const { projectId } = req.validated.query;
 
-    // We'll obtain this from authenticated user information.
-    const userId = req.user.id;
+      const userId = req.user.id;
 
-    const tasks = await getTasksByPriority(projectId, userId);
+      const tasks = await getTasks(projectId, userId);
 
-    res.status(200).json({
-      success: true,
-      data: { tasks }
-    });
-  } catch (error) {
-    next(error);
-  }
+      res.status(200).json({
+        success: true,
+        data: { tasks }
+      });
+    } catch (error) {
+      next(error);
+    }
+  };
 }
