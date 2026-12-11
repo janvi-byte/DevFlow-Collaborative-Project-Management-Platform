@@ -2,8 +2,6 @@ import { prisma as defaultPrisma } from '../config/database.js';
 import { projectAccessWhere } from './project.service.js';
 import { createHttpError } from '../utils/http-error.js';
 
-const MANAGER_ROLES = new Set(['OWNER', 'ADMIN', 'MANAGER']);
-
 function assertActor(userId) {
   if (typeof userId !== 'string' || userId.trim().length === 0) {
     throw createHttpError(401, 'UNAUTHENTICATED', 'Authentication required');
@@ -39,7 +37,7 @@ async function findAuthorizedProject(tx, { projectId, userId, write = false }) {
   if (write) {
     const organizationRole = project.organization.memberships[0]?.role;
     const projectRole = project.members[0]?.role;
-    if (!MANAGER_ROLES.has(organizationRole) && projectRole !== 'MANAGER') {
+    if (!['OWNER', 'ADMIN'].includes(organizationRole) && projectRole !== 'MANAGER') {
       throw createHttpError(
         403,
         'FORBIDDEN',

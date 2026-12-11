@@ -143,6 +143,23 @@ test('allows a project manager to update the milestone', async () => {
   });
 });
 
+test('does not grant milestone write access to an unsupported organization manager role', async () => {
+  const db = makeDb({ organizationRole: 'MANAGER' });
+
+  await assert.rejects(
+    createMilestoneService(db).createMilestone({
+      projectId,
+      userId,
+      data: { title: 'Private', dueDate: '2027-03-15' },
+    }),
+    (error) => error.statusCode === 403 && error.code === 'FORBIDDEN'
+  );
+  assert.equal(
+    db.calls.some(([name]) => name === 'milestone.create'),
+    false
+  );
+});
+
 test('deletes a milestone through its project scope', async () => {
   const db = makeDb({ organizationRole: 'ADMIN' });
   const result = await createMilestoneService(db).deleteMilestone({

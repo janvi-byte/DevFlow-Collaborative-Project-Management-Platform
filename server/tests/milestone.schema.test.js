@@ -21,6 +21,24 @@ test('accepts a valid milestone and trims its title', () => {
   assert.equal(result.data.title, 'Public beta');
 });
 
+test('accepts valid dates at low-year boundaries and rejects invalid calendar dates', () => {
+  for (const dueDate of ['0001-01-01', '0004-02-29', '0099-12-31']) {
+    assert.equal(
+      createMilestoneBodySchema.safeParse({ title: 'Boundary', dueDate }).success,
+      true,
+      `${dueDate} should be a valid calendar date`
+    );
+  }
+
+  for (const dueDate of ['0000-01-01', '0001-02-29', '0099-02-29']) {
+    assert.equal(
+      createMilestoneBodySchema.safeParse({ title: 'Boundary', dueDate }).success,
+      false,
+      `${dueDate} should be rejected`
+    );
+  }
+});
+
 test('accepts documented maximum field sizes and pagination boundaries', () => {
   assert.equal(
     createMilestoneBodySchema.safeParse({
